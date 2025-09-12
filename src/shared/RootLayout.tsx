@@ -8,14 +8,6 @@ const CONTACT = {
   addr1: "123 Seaport Blvd, Suite 400,",
   addr2: "Boston, MA 02210, USA",
 };
-const HEADER_OFFSET = 64;
-function scrollToId(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const top =
-    window.scrollY + el.getBoundingClientRect().top - HEADER_OFFSET - 8;
-  window.scrollTo({ top, behavior: "smooth" });
-}
 
 export default function RootLayout() {
   const [open, setOpen] = useState(false);
