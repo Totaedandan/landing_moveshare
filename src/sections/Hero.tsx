@@ -2,7 +2,7 @@ import heroImg from "../assets/images/hero-dashboard.png";
 
 export default function Hero() {
   return (
-    <section className="relative text-center bg-gradient-to-b from-sky-50 to-white pt-8 md:pt-16 pb-10 md:pb-20">
+    <section id="hero" className="relative text-center bg-gradient-to-b from-sky-50 to-white pt-8 md:pt-16 pb-10 md:pb-20">
       <div className="mx-auto w-full max-w-[1180px] px-4 md:px-6">
         <div className="mx-auto max-w-5xl">
           {/* Заголовок: на мобиле ~22px, MoveShare на новой строке */}

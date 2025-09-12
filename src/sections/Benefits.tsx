@@ -5,7 +5,7 @@ import iconCostsUrl from "../assets/icons/benefit-costs.svg";
 
 export default function Benefits() {
   return (
-    <section className="py-10 md:py-14">
+    <section id="benefits" className="py-10 md:py-14">
       <div className="mx-auto w-full max-w-[1180px] px-4 md:px-6">
         {/* Заголовок */}
         <h2 className="font-montserrat text-[22px] md:text-[32px] font-extrabold text-slate-900 leading-[1.2]">
@@ -29,7 +29,7 @@ export default function Benefits() {
 
           {/* Boost Efficiency */}
           <div className="rounded-[16px] bg-[#F6FAFF] ring-1 ring-[#E7F0FF] p-4">
-            <img src={iconEfficiencyUrl} alt="" className="w-[120px] mb-3 -ml-1" />
+            <img src={iconEfficiencyUrl} alt="" className="w-[480px] mb-3 -ml-1" />
             <h3 className="text-[16px] font-semibold text-slate-900">Boost Efficiency</h3>
             <p className="mt-1 text-[14px] leading-[22px] text-slate-600">
               Fill return loads, reduce empty miles, and maximize fleet usage.

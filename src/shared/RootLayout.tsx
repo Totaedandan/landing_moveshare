@@ -1,8 +1,7 @@
-import { Outlet, NavLink } from "react-router-dom";
+import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import logoUrl from "../assets/logos/moveshare-logo.svg";
 
-/** Контакты из макета (мобайл) */
 const CONTACT = {
   phone: "+1 (857) 491 - 83 - 22",
   email: "moveshare@gmail.com",
@@ -10,24 +9,12 @@ const CONTACT = {
   addr2: "Boston, MA 02210, USA",
 };
 
-function LinkItem({
-  to,
-  children,
-  onClick,
-}: {
-  to: string;
-  children: React.ReactNode;
-  onClick?: () => void;
-}) {
+function LinkItem({ to, children }: { to: string; children: React.ReactNode }) {
   return (
     <NavLink
       to={to}
-      onClick={onClick}
       className={({ isActive }) =>
-        [
-          "nav-link transition-colors",
-          isActive ? "text-slate-900" : "text-slate-600 hover:text-slate-900",
-        ].join(" ")
+        `nav-link ${isActive ? "text-slate-900" : ""}`
       }
     >
       {children}
@@ -38,72 +25,160 @@ function LinkItem({
 export default function RootLayout() {
   const [open, setOpen] = useState(false);
   const year = new Date().getFullYear();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // плавный скролл к секции с поправкой на высоту хэдера
+  const scrollToId = (id: string) => {
+    const headerOffset = 72; // ~h-16 + бордер/зазор
+    const doScroll = () => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const y = el.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    };
+
+    if (location.pathname !== "/") {
+      navigate("/");
+      setTimeout(doScroll, 120);
+    } else {
+      doScroll();
+    }
+    setOpen(false);
+  };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col">
       {/* HEADER */}
-      <header className="sticky top-0 z-50 border-b border-[#E7F0FF] bg-white/70 backdrop-blur">
-        <div className="mx-auto w-full max-w-[1180px] h-16 px-4 md:px-6 flex items-center justify-between">
+      <header className="sticky top-0 z-50 border-b bg-white/70 backdrop-blur">
+        <div className="container h-16 flex items-center justify-between">
           {/* Logo */}
-          <NavLink to="/" className="flex items-center gap-2">
-            <img src={logoUrl} alt="MoveShare logo" className="h-6 w-auto" />
-            <span className="sr-only">MoveShare</span>
-          </NavLink>
+          <button
+            onClick={() => scrollToId("hero")}
+            className="flex items-center gap-2"
+            aria-label="MoveShare home"
+          >
+            <img src={logoUrl} alt="MoveShare logo" className="h-7 w-auto" />
+          </button>
 
-          {/* Desktop nav */}
+          {/* Desktop nav (скролл по секциям) */}
           <nav className="hidden md:flex items-center gap-6">
-            <LinkItem to="/">Home</LinkItem>
-            <LinkItem to="/about">About</LinkItem>
-            <LinkItem to="/faq">FAQ</LinkItem>
+            <button className="nav-link" onClick={() => scrollToId("hero")}>
+              Home
+            </button>
+            <button className="nav-link" onClick={() => scrollToId("how")}>
+              How It Works?
+            </button>
+            <button className="nav-link" onClick={() => scrollToId("benefits")}>
+              Benefits
+            </button>
+            <button className="nav-link" onClick={() => scrollToId("faq")}>
+              FAQ
+            </button>
           </nav>
 
-          {/* CTAs */}
+          {/* Desktop CTAs */}
           <div className="hidden md:flex items-center gap-3">
-            <NavLink
-              to="/login"
-              className="px-4 py-2 rounded-[10px] border border-[#E7F0FF] text-slate-700 hover:bg-slate-50"
-            >
+            <NavLink to="/login" className="btn-outline">
               Login
             </NavLink>
-            <NavLink
-              to="/register"
-              className="px-4 py-2 rounded-[10px] bg-[#5BA6FF] text-white hover:bg-[#4C95F0]"
-            >
+            <NavLink to="/register" className="btn-primary">
               Registration
             </NavLink>
           </div>
 
-          {/* Mobile menu button */}
-          <button
-            className="md:hidden inline-flex items-center justify-center rounded-md border border-[#E7F0FF] px-3 py-2 text-slate-700"
-            aria-label="Toggle menu"
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span className="block w-5 h-0.5 bg-slate-700 mb-1" />
-            <span className="block w-5 h-0.5 bg-slate-700 mb-1" />
-            <span className="block w-5 h-0.5 bg-slate-700" />
-          </button>
+          {/* Mobile: CTA + burger */}
+          <div className="flex md:hidden items-center gap-2">
+            <button
+              onClick={() => scrollToId("cta")}
+              className="inline-flex items-center rounded-lg bg-brand-500 hover:bg-brand-600
+                         text-white px-3 py-1.5 text-sm font-semibold shadow-sm"
+            >
+              Get Started Free
+            </button>
+
+            <button
+              aria-label="Toggle menu"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen((v) => !v)}
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2"
+            >
+              {/* бургер → крестик */}
+              <span className="relative block w-5 h-[14px]">
+                <span
+                  className={`absolute inset-x-0 top-0 h-[2px] bg-slate-800 transition-transform duration-200 ${
+                    open ? "translate-y-[6px] rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`absolute inset-x-0 top-1/2 -mt-[1px] h-[2px] bg-slate-800 transition-opacity duration-200 ${
+                    open ? "opacity-0" : "opacity-100"
+                  }`}
+                />
+                <span
+                  className={`absolute inset-x-0 bottom-0 h-[2px] bg-slate-800 transition-transform duration-200 ${
+                    open ? "-translate-y-[6px] -rotate-45" : ""
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
         </div>
 
-        {/* Mobile dropdown */}
+        {/* Mobile dropdown + приятный стиль + тень */}
         {open && (
-          <div className="md:hidden border-t border-[#E7F0FF] bg-white">
-            <div className="mx-auto w-full max-w-[1180px] px-4 py-3 flex flex-col gap-3">
-              <LinkItem to="/" onClick={() => setOpen(false)}>Home</LinkItem>
-              <LinkItem to="/about" onClick={() => setOpen(false)}>About</LinkItem>
-              <LinkItem to="/faq" onClick={() => setOpen(false)}>FAQ</LinkItem>
-              <div className="pt-2 flex gap-3">
-                <NavLink to="/login" onClick={() => setOpen(false)}
-                  className="grow text-center rounded-[10px] border border-[#E7F0FF] px-4 py-2">Login</NavLink>
-                <NavLink to="/register" onClick={() => setOpen(false)}
-                  className="grow text-center rounded-[10px] bg-[#5BA6FF] text-white px-4 py-2">Registration</NavLink>
+          <div className="md:hidden">
+            {/* клик по фону закрывает меню */}
+            <div
+              className="fixed inset-0 z-40 bg-slate-900/5"
+              onClick={() => setOpen(false)}
+            />
+            <div
+              id="mobile-menu"
+              className="relative z-50 border-t bg-white shadow-xl ring-1 ring-slate-100 rounded-b-2xl"
+            >
+              <div className="container py-3 flex flex-col gap-1">
+                <button
+                  onClick={() => scrollToId("hero")}
+                  className="w-full text-left px-4 py-3 rounded-lg hover:bg-sky-50"
+                >
+                  Home
+                </button>
+                <button
+                  onClick={() => scrollToId("how")}
+                  className="w-full text-left px-4 py-3 rounded-lg hover:bg-sky-50"
+                >
+                  How It Works?
+                </button>
+                <button
+                  onClick={() => scrollToId("benefits")}
+                  className="w-full text-left px-4 py-3 rounded-lg hover:bg-sky-50"
+                >
+                  Benefits
+                </button>
+                <button
+                  onClick={() => scrollToId("faq")}
+                  className="w-full text-left px-4 py-3 rounded-lg hover:bg-sky-50"
+                >
+                  FAQ
+                </button>
+
+                <div className="pt-3 grid grid-cols-2 gap-3">
+                  <NavLink to="/login" className="btn-outline text-center">
+                    Login
+                  </NavLink>
+                  <NavLink to="/register" className="btn-primary text-center">
+                    Registration
+                  </NavLink>
+                </div>
               </div>
             </div>
           </div>
         )}
       </header>
 
-      {/* MAIN */}
+       {/* MAIN */}
       <main className="flex-1">
         <Outlet />
       </main>
