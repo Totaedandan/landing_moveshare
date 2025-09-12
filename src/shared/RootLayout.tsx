@@ -8,18 +8,13 @@ const CONTACT = {
   addr1: "123 Seaport Blvd, Suite 400,",
   addr2: "Boston, MA 02210, USA",
 };
-
-function LinkItem({ to, children }: { to: string; children: React.ReactNode }) {
-  return (
-    <NavLink
-      to={to}
-      className={({ isActive }) =>
-        `nav-link ${isActive ? "text-slate-900" : ""}`
-      }
-    >
-      {children}
-    </NavLink>
-  );
+const HEADER_OFFSET = 64;
+function scrollToId(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const top =
+    window.scrollY + el.getBoundingClientRect().top - HEADER_OFFSET - 8;
+  window.scrollTo({ top, behavior: "smooth" });
 }
 
 export default function RootLayout() {
